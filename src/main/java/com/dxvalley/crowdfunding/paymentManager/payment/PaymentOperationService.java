@@ -1,18 +1,19 @@
 package com.dxvalley.crowdfunding.paymentManager.payment;
 
-import com.dxvalley.crowdfunding.paymentManager.chapa.ChapaInitResponse;
-import com.dxvalley.crowdfunding.paymentManager.cooPass.CooPassInitResponse;
+import com.dxvalley.crowdfunding.paymentManager.paymentDTO.Acc2AccPaymentInitiateRequest;
+import com.dxvalley.crowdfunding.paymentManager.paymentDTO.Acc2AccPaymentPayRequest;
 import com.dxvalley.crowdfunding.paymentManager.paymentDTO.PaymentRequest;
 import com.dxvalley.crowdfunding.paymentManager.paymentDTO.PaymentUpdateReq;
 import com.dxvalley.crowdfunding.utils.ApiResponse;
+import org.json.JSONObject;
 import org.springframework.http.ResponseEntity;
 
 public interface PaymentOperationService {
-    ResponseEntity<ApiResponse> processPaymentWithEbirr(PaymentRequest paymentRequest);
-
-    ChapaInitResponse initializeChapaPayment(PaymentRequest paymentRequest);
-
-    CooPassInitResponse initializeCooPassPayment(PaymentRequest requestDTO);
+    JSONObject processPaymentWithEbirr(PaymentRequest paymentRequest);
 
     ResponseEntity<ApiResponse> updateStatus(String orderId, PaymentUpdateReq paymentUpdateReq);
+
+    JSONObject account2accountPaymentInitiate(Acc2AccPaymentInitiateRequest acc2AccPaymentInitiateRequest);
+
+    JSONObject account2accountPayment(Acc2AccPaymentPayRequest acc2AccPaymentPayRequest);
 }

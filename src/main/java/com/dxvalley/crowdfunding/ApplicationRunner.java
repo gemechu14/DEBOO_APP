@@ -44,11 +44,20 @@ public class ApplicationRunner {
 
     /**
      * Initializes the database with preloaded data upon application startup.
+     * Only seeds if the database is empty (first run).
      */
     @Bean
     CommandLineRunner initDatabase() {
         return args -> {
             try {
+                // Check if database is already seeded
+                if (isDatabaseSeeded()) {
+                    log.info("ApplicationRunner => Database already contains data. Skipping seed.");
+                    return;
+                }
+
+                log.info("ApplicationRunner => Starting database seeding...");
+
                 // Create and Save authorities
                 List<Authority> authorities = authorityRepository.saveAll(createAuthorities());
 
@@ -60,12 +69,40 @@ public class ApplicationRunner {
                 Users johnDoe = createUser(role);
                 userRepository.save(johnDoe);
 
-                log.info("ApplicationRunner => Preloaded authority, roles, and user");
+                // Create and save payment gateway
+                List<PaymentGateway> paymentGateways = createPaymentGateway();
+                paymentGatewayRepository.saveAll(paymentGateways);
+
+                // Create and save funding types
+                List<FundingType> fundingTypes = createFundingType();
+                fundingTypeRepository.saveAll(fundingTypes);
+
+                // Create and save campaign settings
+                Setting setting = createCampaignSetting();
+                settingRepository.save(setting);
+
+                log.info("ApplicationRunner => Successfully preloaded authority, roles, user, payment gateways, funding types, and settings");
             } catch (Exception ex) {
                 log.error("ApplicationRunner Preloading Error: {}", ex.getMessage());
                 throw new RuntimeException("ApplicationRunner Preloading Error ", ex);
             }
         };
+    }
+
+    /**
+     * Checks if the database has been seeded by checking if any data exists.
+     * Returns true if data exists, false if database is empty (needs seeding).
+     */
+    private boolean isDatabaseSeeded() {
+        try {
+            // Check if any users exist (indicates database has been seeded)
+            return userRepository.count() > 0;
+        } catch (Exception e) {
+            // If tables don't exist yet, this will throw an exception
+            // In that case, we should seed the database
+            log.debug("Database tables may not exist yet. Will proceed with seeding.");
+            return false;
+        }
     }
 
     private static List<Authority> createAuthorities() {

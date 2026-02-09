@@ -4,6 +4,7 @@ import java.util.Arrays;
 
 public enum PaymentProcessor {
     COOPASS,
+    ACCOUNT_2_ACCOUNT,
     STRIPE,
     CHAPA,
     EBIRR,
@@ -13,7 +14,7 @@ public enum PaymentProcessor {
     }
 
     public static PaymentProcessor lookup(String paymentProcessor) {
-        return (PaymentProcessor)Arrays.stream(values()).filter((e) -> {
+        return (PaymentProcessor) Arrays.stream(values()).filter((e) -> {
             return e.name().equalsIgnoreCase(paymentProcessor);
         }).findAny().orElseThrow(() -> {
             return new IllegalArgumentException("Invalid Payment Processor.");

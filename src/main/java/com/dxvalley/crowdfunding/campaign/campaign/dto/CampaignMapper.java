@@ -6,8 +6,8 @@ import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.Period;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 
 @Component
 @RequiredArgsConstructor
@@ -36,6 +36,7 @@ public class CampaignMapper {
         campaignDTO.setCreatedAt(campaign.getCreatedAt());
         campaignDTO.setEnabledAt(campaign.getApprovedAt());
         campaignDTO.setCompletedAt(campaign.getCompletedAt());
+
         if (campaign.getCompletedAt() != null) {
             campaignDTO.setCampaignDurationLeft(this.campaignDurationLeft(campaign.getCompletedAt()));
         }
@@ -60,13 +61,17 @@ public class CampaignMapper {
         return campaignDTO;
     }
 
-    private String campaignDurationLeft(String expiredAt) {
-        LocalDateTime expirationDateTime = LocalDateTime.parse(expiredAt, this.dateTimeFormatter);
+    private String campaignDurationLeft(String completedAt) {
+        LocalDateTime expirationDateTime = LocalDateTime.parse(completedAt, this.dateTimeFormatter);
+
         if (expirationDateTime.isBefore(LocalDateTime.now())) {
             return "COMPLETED";
         } else {
-            Period period = Period.between(LocalDate.now(), expirationDateTime.toLocalDate());
-            return period.getDays() > 1 ? period.getDays() + " DAYS LEFT" : "ON THE LAST DAY";
+            LocalDate currentDate = LocalDate.now();
+            LocalDate expirationDate = expirationDateTime.toLocalDate();
+            long remainingDays = ChronoUnit.DAYS.between(currentDate, expirationDate);
+
+            return remainingDays > 1 ? remainingDays + " DAYS LEFT" : "ON THE LAST DAY";
         }
     }
 

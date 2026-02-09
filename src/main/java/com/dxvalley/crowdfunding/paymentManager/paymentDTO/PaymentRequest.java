@@ -7,15 +7,19 @@ import lombok.Data;
 @Data
 public class PaymentRequest {
     private Long userId;
+
     private @NotNull(message = "Campaign ID cannot be null")
     Long campaignId;
+
     private @NotNull(message = "Amount cannot be null")
     Double amount;
-    private @NotBlank(message = "contact cannot be blank")
-    String contact;
-    String firstName;
-    String lastName;
-    String returnUrl;
+
+    @NotBlank
+    private String contact;
+
+    private String fullName;
+
+    private String returnUrl;
+
     private boolean isAnonymous;
-    private String orderId;
 }

@@ -78,9 +78,9 @@ public class ApplicationExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ExceptionResponse> handleException(Exception ex, HttpServletRequest request) {
-        HttpStatus httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+        HttpStatus httpStatus = HttpStatus.SERVICE_UNAVAILABLE;
         String errorMessage = "An unexpected error occurred while processing your request. Please try again later or contact support.";
-        log.error("INTERNAL_SERVER_ERROR: " + ex.getMessage(), ex);
+        log.error("SERVICE_UNAVAILABLE: " + ex.getMessage(), ex);
         ex.printStackTrace();
         return buildResponse(errorMessage, request, httpStatus);
     }

@@ -43,6 +43,9 @@ public class Collaborator {
     private String respondedAt;
 
     @JsonIgnore
+    private int invitationsSentCount;
+
+    @JsonIgnore
     private boolean deleted;
 }
 

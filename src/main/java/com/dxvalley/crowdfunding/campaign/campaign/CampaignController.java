@@ -7,6 +7,7 @@ import com.dxvalley.crowdfunding.campaign.campaign.dto.CampaignAddReq;
 import com.dxvalley.crowdfunding.campaign.campaign.dto.CampaignDTO;
 import com.dxvalley.crowdfunding.campaign.campaign.dto.CampaignUpdateReq;
 import com.dxvalley.crowdfunding.campaign.campaignLike.CampaignLikeReq;
+import com.dxvalley.crowdfunding.fileUploadManager.FileUploadService;
 import com.dxvalley.crowdfunding.utils.ApiResponse;
 import com.dxvalley.crowdfunding.utils.PaginationUtils;
 import jakarta.validation.Valid;
@@ -15,7 +16,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @RestController
@@ -27,10 +30,23 @@ public class CampaignController {
     private final CampaignImageService campaignImageService;
     private final CampaignVideoService campaignVideoService;
     private final CampaignFileService campaignFileService;
+    private final FileUploadService fileUploadService;
 
     @GetMapping({"/{id}"})
     ResponseEntity<CampaignDTO> getCampaign(@PathVariable Long id) {
         return ResponseEntity.ok(campaignRetrievalService.getCampaignById(id));
+    }
+
+
+    @PutMapping({"/upload-photo"})
+    ResponseEntity<?> delete(@RequestParam List<MultipartFile> files) {
+
+        List<String> list = new ArrayList<>();
+        for (MultipartFile file : files) {
+            String url = fileUploadService.uploadFile(file);
+            list.add(url);
+        }
+        return ResponseEntity.ok(list);
     }
 
     @GetMapping({"/me"})

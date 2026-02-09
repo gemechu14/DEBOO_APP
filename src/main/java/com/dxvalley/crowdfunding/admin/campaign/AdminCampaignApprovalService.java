@@ -7,4 +7,6 @@ import org.springframework.http.ResponseEntity;
 public interface AdminCampaignApprovalService {
     ResponseEntity<String> approveCampaign(CampaignApprovalReq campaignApprovalReq);
     ApprovalResponse getCampaignApprovalByCampaignId(Long campaignId);
+
+    ResponseEntity<String> resubmitForApproval(Long campaignId);
 }

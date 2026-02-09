@@ -29,7 +29,7 @@ public class CustomUserDetailsService implements UserDetailsService {
         );
 
         if (user.getUserStatus().equals(UserStatus.BANNED))
-            throw new BannedUserException("Your account has been temporarily banned. Please admins for further assistance.");
+            throw new BannedUserException("Your account has been temporarily banned. Please contact admins for further assistance.");
 
         Collection<SimpleGrantedAuthority> authorities = user.getAuthorities().stream()
                 .map(authority -> new SimpleGrantedAuthority(authority.getName()))

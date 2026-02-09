@@ -41,7 +41,7 @@ public class UserController {
     }
 
     @PostMapping({"/forgotPassword/{username}"})
-    ResponseEntity<ApiResponse> forgotPassword(String username) {
+    ResponseEntity<ApiResponse> forgotPassword(@PathVariable String username) {
         return userService.forgotPassword(username);
     }
 

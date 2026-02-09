@@ -3,20 +3,22 @@ package com.dxvalley.crowdfunding.campaign.campaignCollaborator;
 import com.dxvalley.crowdfunding.campaign.campaignCollaborator.dto.CollaborationReq;
 import com.dxvalley.crowdfunding.campaign.campaignCollaborator.dto.CollaboratorResponse;
 import com.dxvalley.crowdfunding.utils.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-
 @RestController
 @RequestMapping("/api/collaborators")
-@RequiredArgsConstructor
+@Tag(name = "Collaborators API.")
 public class CollaboratorController {
     private final CollaboratorService collaboratorService;
+
+    public CollaboratorController(CollaboratorService collaboratorService) {
+        this.collaboratorService = collaboratorService;
+    }
 
     @GetMapping({"/{id}"})
     public ResponseEntity<CollaboratorResponse> getCollaborator(@PathVariable Long id) {
@@ -29,12 +31,12 @@ public class CollaboratorController {
     }
 
     @PostMapping({"/invite"})
-    public ResponseEntity<CollaboratorResponse> sendInvitation(@RequestBody @Valid CollaborationReq collaborationReq) {
-        CollaboratorResponse collaboratorResponse = collaboratorService.sendInvitation(collaborationReq);
-        return ResponseEntity.status(HttpStatus.CREATED).body(collaboratorResponse);
+    public ResponseEntity<?> sendInvitation(@RequestBody @Valid CollaborationReq collaborationReq) {
+        collaboratorService.sendInvitation(collaborationReq);
+        return ApiResponse.success("Invitation sent successfully");
     }
 
-    @PutMapping({"/respond-to-invitation/{id}"})
+    @PutMapping({"/{id}/respond-to-invitation"})
     public ResponseEntity<ApiResponse> acceptInvitation(@PathVariable Long id, @RequestParam boolean accepted) {
         return collaboratorService.respondToCollaborationInvitation(id, accepted);
     }

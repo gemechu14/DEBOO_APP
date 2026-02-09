@@ -28,9 +28,13 @@ public class FileUploadServiceImpl implements FileUploadService {
             Map uploadResult = this.cloudinaryConfig.uploader().upload(uploadedFile, ObjectUtils.emptyMap());
             return uploadResult.get("url").toString();
         } catch (IOException ex) {
+            System.out.println(ex.getMessage());
+            ex.printStackTrace();
             log.error("An error occurred in {}.{} while accessing the database. Details: {}", new Object[]{this.getClass().getSimpleName(), "uploadFile", ex.getMessage()});
-            throw new BadRequestException("Invalid file size or format detected!");
+            throw new BadRequestException(ex.getMessage());
         } catch (Exception ex) {
+            System.out.println(ex.getMessage());
+            ex.printStackTrace();
             log.error("An error occurred in {}.{} while uploading the file. Details: {}", new Object[]{this.getClass().getSimpleName(), "uploadFile", ex.getMessage()});
             throw new RuntimeException("An internal server error occurred during file upload!");
         }

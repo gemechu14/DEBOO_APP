@@ -1,14 +1,12 @@
 package com.dxvalley.crowdfunding.paymentManager.payment;
 
-import com.dxvalley.crowdfunding.paymentManager.chapa.ChapaInitResponse;
-import com.dxvalley.crowdfunding.paymentManager.cooPass.CooPassInitResponse;
-import com.dxvalley.crowdfunding.paymentManager.paymentDTO.PaymentRequest;
-import com.dxvalley.crowdfunding.paymentManager.paymentDTO.PaymentResponse;
-import com.dxvalley.crowdfunding.paymentManager.paymentDTO.PaymentUpdateReq;
+import com.dxvalley.crowdfunding.paymentManager.paymentDTO.*;
 import com.dxvalley.crowdfunding.utils.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import org.json.JSONObject;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -31,19 +29,29 @@ public class PaymentController {
         return ResponseEntity.ok(paymentRetrievalService.getPaymentByCampaignId(campaignId));
     }
 
-    @PostMapping("/payWithEbirr")
-    public ResponseEntity<ApiResponse> payWithEbirr(@RequestBody @Valid PaymentRequest paymentRequest) {
-        return paymentOperationService.processPaymentWithEbirr(paymentRequest);
+    @PostMapping(value = "/payWithEbirr", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<String> payWithEbirr(@RequestBody @Valid PaymentRequest paymentRequest) {
+        JSONObject response = paymentOperationService.processPaymentWithEbirr(paymentRequest);
+        if (response.getInt("statusCode") == 200)
+            return ResponseEntity.ok(response.toString());
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response.toString());
     }
 
-    @PostMapping("/payWithChapa")
-    public ResponseEntity<ChapaInitResponse> payWithChapa(@RequestBody @Valid PaymentRequest chapaRequest) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(paymentOperationService.initializeChapaPayment(chapaRequest));
+    @PostMapping(value = "/account-2-account/initiate", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<String> account2accountPaymentInitiate(@RequestBody @Valid Acc2AccPaymentInitiateRequest paymentRequest) {
+        JSONObject response = paymentOperationService.account2accountPaymentInitiate(paymentRequest);
+        return ResponseEntity.ok(response.toString());
     }
 
-    @PostMapping("/payWithCooPass")
-    public ResponseEntity<CooPassInitResponse> payWithCooPass(@RequestBody @Valid PaymentRequest paymentRequest) {
-        return ResponseEntity.ok(paymentOperationService.initializeCooPassPayment(paymentRequest));
+    @PostMapping(value = "/account-2-account/pay", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<String> account2accountPayment(@RequestBody @Valid Acc2AccPaymentPayRequest paymentRequest) {
+        JSONObject response = paymentOperationService.account2accountPayment(paymentRequest);
+
+        if (response.getInt("statusCode") == 200)
+            return ResponseEntity.ok(response.toString());
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response.toString());
     }
 
     @PutMapping("/updateStatus/{orderId}")

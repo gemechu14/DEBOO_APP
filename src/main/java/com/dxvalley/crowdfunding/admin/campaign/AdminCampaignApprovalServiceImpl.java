@@ -42,18 +42,21 @@ public class AdminCampaignApprovalServiceImpl implements AdminCampaignApprovalSe
         return CampaignApprovalMapper.toAdminApprovalResponse(campaignApproval);
     }
 
+    @Override
+    public ResponseEntity<String> resubmitForApproval(Long campaignId) {
+        Campaign campaign = campaignUtils.getCampaignByIdAndStage(campaignId, CampaignStage.PENDING);
+        campaign.setEnabled(false);
+        campaign.setCampaignStage(CampaignStage.INITIAL);
+        campaignUtils.saveCampaign(campaign);
+        return ResponseEntity.ok("Campaign is returned to the initial stage for resubmission successfully.");
+    }
+
     @Transactional
     @Override
     public ResponseEntity<String> approveCampaign(CampaignApprovalReq campaignApprovalReq) {
         Long id = campaignApprovalReq.getCampaignId();
         checkExistingApproval(id);
         Campaign campaign = campaignUtils.getCampaignByIdAndStage(id, CampaignStage.PENDING);
-
-        if (campaignApprovalReq.getApprovalStatus().equalsIgnoreCase("RESUBMIT")) {
-            resubmitCampaign(campaign);
-            return ResponseEntity.ok("Campaign is returned to the initial stage for resubmission successfully.");
-        }
-
         CampaignApproval campaignApproval = createCampaignApproval(campaign, campaignApprovalReq);
         campaignApprovalRepository.save(campaignApproval);
         processCampaignApproval(campaign, campaignApprovalReq);
@@ -98,12 +101,6 @@ public class AdminCampaignApprovalServiceImpl implements AdminCampaignApprovalSe
         campaign.setEnabled(false);
         campaign.setCampaignStage(CampaignStage.REJECTED);
         campaign.setApprovedAt(LocalDateTime.now().format(dateTimeFormatter));
-        campaignUtils.saveCampaign(campaign);
-    }
-
-    private void resubmitCampaign(Campaign campaign) {
-        campaign.setEnabled(false);
-        campaign.setCampaignStage(CampaignStage.INITIAL);
         campaignUtils.saveCampaign(campaign);
     }
 

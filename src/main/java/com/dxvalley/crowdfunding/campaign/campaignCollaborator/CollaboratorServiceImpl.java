@@ -19,6 +19,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Optional;
 
 
 @Service
@@ -42,10 +43,14 @@ public class CollaboratorServiceImpl implements CollaboratorService {
     }
 
 
-    public CollaboratorResponse sendInvitation(CollaborationReq collaborationReq) {
+    public void sendInvitation(CollaborationReq collaborationReq) {
         Long campaignId = collaborationReq.getCampaignId();
         String collaboratorEmail = collaborationReq.getCollaboratorEmail();
         String collaboratorFullName = collaborationReq.getCollaboratorFullName();
+
+        Optional<Collaborator> existingCollaborator = collaboratorRepository.findByCampaignIdAndCollaboratorEmailAndAccepted(campaignId, collaboratorEmail, true);
+        if (existingCollaborator.isPresent())
+            throw new ResourceAlreadyExistsException("The invitation has already been accepted by this collaborator.");
 
         Campaign campaign = campaignUtils.getCampaignById(campaignId);
 
@@ -64,14 +69,14 @@ public class CollaboratorServiceImpl implements CollaboratorService {
         collaborator.setInvitationSentAt(invitationSentAt.format(dateTimeFormatter));
         collaborator.setInvitationExpiredAt(expiredAt.format(dateTimeFormatter));
         collaborator.setCollaboratorFullName(collaboratorFullName);
+        collaborator.setRespondedAt(null);
         collaborator = collaboratorRepository.save(collaborator);
 
         String inviterFullName = campaign.getUser().getFullName();
-        String invitationDetailLink = invitationLink + collaborator.getId() + "/campaign/" + campaignId;
-
+        String invitationDetailLink = invitationLink + "collaborator/" + collaborator.getId() + "/campaign/" + campaignId;
+        System.err.println(invitationDetailLink);
         emailService.send(collaboratorEmail, EmailBuilder.buildCollaborationInvitationEmail(collaboratorFullName, inviterFullName, campaign.getTitle(), invitationDetailLink), "Asking for Collaboration");
 
-        return CollaboratorResponse.toCollResponse(collaborator);
     }
 
 
@@ -79,7 +84,7 @@ public class CollaboratorServiceImpl implements CollaboratorService {
         Collaborator collaborator = utilGetCollaboratorById(collaboratorId);
 
         if (collaborator.getRespondedAt() != null) {
-            String responseStatus = accepted ? "Accepted" : "Rejected";
+            String responseStatus = collaborator.isAccepted() ? "Accepted" : "Rejected";
             throw new ResourceAlreadyExistsException("You have already " + responseStatus + " this collaboration invitation");
         }
 

@@ -27,14 +27,8 @@ public class AdminCampaignController {
     private final AdminCampaignApprovalService adminCampaignApprovalService;
 
     @GetMapping
-    public ResponseEntity<List<CampaignDTO>> getCampaigns(
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size,
-            @RequestParam(defaultValue = "id") String sortBy,
-            @RequestParam(defaultValue = "asc") String sortDirection) {
-
-        Pageable pageable = PaginationUtils.createPageableWithSorting(page, size, sortBy, sortDirection);
-        return campaignRetrievalService.getCampaigns(pageable);
+    public ResponseEntity<List<CampaignDTO>> getCampaigns() {
+        return ResponseEntity.ok(adminCampaignService.getCampaigns());
     }
 
     @GetMapping({"/{id}"})
@@ -95,7 +89,7 @@ public class AdminCampaignController {
         return ResponseEntity.ok(campaignRetrievalService.searchCampaigns(searchParam));
     }
 
-    @PutMapping({"suspend-resume/{campaignId}"})
+    @PutMapping({"/suspend-resume/{campaignId}"})
     ResponseEntity<?> suspendResumeCampaign(@PathVariable Long campaignId, @RequestParam String action) {
         CampaignDTO campaignDTO;
         if (action.equalsIgnoreCase("SUSPEND")) {
@@ -109,12 +103,17 @@ public class AdminCampaignController {
         }
     }
 
+    @PutMapping({"/resubmit/{campaignId}"})
+    public ResponseEntity<String> resubmitForApproval(@PathVariable Long campaignId) {
+        return adminCampaignApprovalService.resubmitForApproval(campaignId);
+    }
+
     @GetMapping({"/approvals/{campaignId}"})
     public ResponseEntity<ApprovalResponse> getCampaignApprovalByCampaignId(@PathVariable Long campaignId) {
         return ResponseEntity.ok(adminCampaignApprovalService.getCampaignApprovalByCampaignId(campaignId));
     }
 
-    @PostMapping({"/approvals"})
+    @PostMapping({"/approve"})
     public ResponseEntity<String> approveCampaign(@ModelAttribute @Valid CampaignApprovalReq campaignApprovalReq) {
         return adminCampaignApprovalService.approveCampaign(campaignApprovalReq);
     }

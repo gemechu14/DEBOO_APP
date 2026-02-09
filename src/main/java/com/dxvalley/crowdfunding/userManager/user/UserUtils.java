@@ -42,21 +42,21 @@ public class UserUtils {
     }
 
     public Users utilGetUserByUserId(Long userId) {
-        Users user = (Users)this.userRepository.findById(userId).orElseThrow(() -> {
+        Users user = (Users) this.userRepository.findById(userId).orElseThrow(() -> {
             return new ResourceNotFoundException("There is no user with this Id");
         });
         return user;
     }
 
     public Users utilGetUserByUsername(String username) {
-        Users user = (Users)this.userRepository.findByUsername(username).orElseThrow(() -> {
-            return new ResourceNotFoundException("There is no user with this username.");
-        });
-        return user;
+
+        System.err.println(username);
+        return userRepository.findByUsername(username)
+                .orElseThrow(() -> new ResourceNotFoundException("There is no user with this username."));
     }
 
     public Users saveUser(Users user) {
-        return (Users)this.userRepository.save(user);
+        return (Users) this.userRepository.save(user);
     }
 
     public void delete(String username) {

@@ -12,4 +12,6 @@ public interface CollaboratorRepository extends JpaRepository<Collaborator, Long
 
     Optional<Collaborator> findByCampaignIdAndCollaboratorEmail(Long campaignId, String collaboratorEmail);
 
+    Optional<Collaborator> findByCampaignIdAndCollaboratorEmailAndAccepted(Long campaignId, String collaboratorEmail, boolean accepted);
+
 }

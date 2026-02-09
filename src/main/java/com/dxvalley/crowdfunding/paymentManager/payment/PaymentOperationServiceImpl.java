@@ -1,17 +1,18 @@
 package com.dxvalley.crowdfunding.paymentManager.payment;
 
-import com.dxvalley.crowdfunding.paymentManager.chapa.ChapaInitResponse;
-import com.dxvalley.crowdfunding.paymentManager.chapa.ChapaService;
-import com.dxvalley.crowdfunding.paymentManager.cooPass.CooPassInitResponse;
-import com.dxvalley.crowdfunding.paymentManager.cooPass.CooPassService;
-import com.dxvalley.crowdfunding.paymentManager.ebirr.EbirrPaymentResponse;
-import com.dxvalley.crowdfunding.paymentManager.ebirr.EbirrService;
+import com.dxvalley.crowdfunding.campaign.campaignBankAccount.CampaignBankAccountService;
+import com.dxvalley.crowdfunding.exception.customException.PaymentCannotProcessedException;
+import com.dxvalley.crowdfunding.paymentManager.account2account.Account2AccountPayment;
+import com.dxvalley.crowdfunding.paymentManager.ebirr.EbirrPayment;
+import com.dxvalley.crowdfunding.paymentManager.paymentDTO.Acc2AccPaymentInitiateRequest;
+import com.dxvalley.crowdfunding.paymentManager.paymentDTO.Acc2AccPaymentPayRequest;
 import com.dxvalley.crowdfunding.paymentManager.paymentDTO.PaymentRequest;
 import com.dxvalley.crowdfunding.paymentManager.paymentDTO.PaymentUpdateReq;
 import com.dxvalley.crowdfunding.paymentManager.paymentGateway.PaymentProcessor;
 import com.dxvalley.crowdfunding.utils.ApiResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.json.JSONObject;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,55 +26,43 @@ import java.time.format.DateTimeFormatter;
 public class PaymentOperationServiceImpl implements PaymentOperationService {
     private final PaymentRepository paymentRepository;
     private final DateTimeFormatter dateTimeFormatter;
-    private final ChapaService chapaService;
-    private final EbirrService ebirrService;
-    private final CooPassService cooPassService;
     private final PaymentUtils paymentUtils;
+    private final Account2AccountPayment account2AccountPayment;
+    private final EbirrPayment ebirrPayment;
+    private final CampaignBankAccountService campaignBankAccountService;
 
     @Override
-    @Transactional
-    public ResponseEntity processPaymentWithEbirr(PaymentRequest paymentRequest) {
-        paymentUtils.validatePaymentPreconditions(paymentRequest.getCampaignId(), PaymentProcessor.EBIRR);
+    public JSONObject processPaymentWithEbirr(PaymentRequest paymentRequest) {
+//        paymentUtils.validatePaymentPreconditions(paymentRequest.getCampaignId(), PaymentProcessor.EBIRR);
         Payment payment = paymentUtils.createPaymentFromPaymentReqDTO(paymentRequest, PaymentProcessor.EBIRR);
-        PaymentRequest completePaymentRequest = completePaymentRequest(payment, paymentRequest);
         paymentRepository.save(payment);
-        log.info("REQUEST TO EBIRR: {}", completePaymentRequest);
-        EbirrPaymentResponse ebirrPaymentResponse = ebirrService.sendPaymentRequest(completePaymentRequest);
-        updatePaymentStatusForEbirr(ebirrPaymentResponse, payment.getOrderId());
+        log.info("REQUEST TO EBIRR: {}", payment);
+        JSONObject ebirrPaymentResponse = ebirrPayment.processPayment(payment);
+
         log.info("RESPONSE FROM EBIRR: {}: {}", ebirrPaymentResponse);
-        return ApiResponse.success("Payment completed successfully");
-    }
-
-    public void updatePaymentStatusForEbirr(EbirrPaymentResponse paymentFuture, String orderId) {
-        Payment payment = paymentUtils.getPaymentByOrderId(orderId);
-        payment.setPaymentStatus(PaymentStatus.SUCCESS);
-        payment.setTransactionCompletedDate(LocalDateTime.now().format(dateTimeFormatter));
-        payment.setTransactionId(paymentFuture.getData().getTransactionId());
-        paymentRepository.save(payment);
-        paymentUtils.updateCampaignFromPayment(payment);
+        return ebirrPaymentResponse;
     }
 
     @Override
-    @Transactional
-    public ChapaInitResponse initializeChapaPayment(PaymentRequest paymentRequest) {
-        paymentUtils.validatePaymentPreconditions(paymentRequest.getCampaignId(), PaymentProcessor.CHAPA);
-        Payment payment = paymentUtils.createPaymentFromPaymentReqDTO(paymentRequest, PaymentProcessor.CHAPA);
-        PaymentRequest completePaymentRequest = completePaymentRequest(payment, paymentRequest);
+    public JSONObject account2accountPaymentInitiate(Acc2AccPaymentInitiateRequest acc2AccPaymentInitiateRequest) {
+        Payment payment = paymentUtils.createPaymentFromAcc2AccDTO(acc2AccPaymentInitiateRequest);
         paymentRepository.save(payment);
-        log.info("REQUEST TO CHAPA: {}", completePaymentRequest);
-        return chapaService.sendPaymentRequest(completePaymentRequest);
+
+        log.info("ACCOUNT_2_ACCOUNT REQUEST : {}", payment);
+        return account2AccountPayment.initiatePayment(payment.getOrderId(), acc2AccPaymentInitiateRequest.getDebitAccountNumber());
     }
 
     @Override
-    @Transactional
-    public CooPassInitResponse initializeCooPassPayment(PaymentRequest paymentRequest) {
-        paymentUtils.validatePaymentPreconditions(paymentRequest.getCampaignId(), PaymentProcessor.COOPASS);
-        Payment payment = paymentUtils.createPaymentFromPaymentReqDTO(paymentRequest, PaymentProcessor.COOPASS);
-        PaymentRequest completePaymentRequest = completePaymentRequest(payment, paymentRequest);
-        paymentRepository.save(payment);
-        log.info("REQUEST TO COOPASS: {}", completePaymentRequest);
-        return cooPassService.sendPaymentRequest(completePaymentRequest);
+    public JSONObject account2accountPayment(Acc2AccPaymentPayRequest acc2AccPaymentPayRequest) {
+        Payment payment = paymentRepository
+                .findPaymentByOrderIdAndPaymentStatus(acc2AccPaymentPayRequest.getTransRef(), PaymentStatus.PENDING)
+                .orElseThrow(() -> new PaymentCannotProcessedException("No pending payment found"));
+
+        String otp = acc2AccPaymentPayRequest.getOtp();
+        paymentUtils.updatePaymentName(payment);
+        return account2AccountPayment.processPayment(payment, otp);
     }
+
 
     @Override
     @Transactional
@@ -82,12 +71,9 @@ public class PaymentOperationServiceImpl implements PaymentOperationService {
         payment.setTransactionId(paymentUpdateReq.getTransactionId());
         payment.setPaymentStatus(PaymentStatus.SUCCESS);
         payment.setTransactionCompletedDate(LocalDateTime.now().format(dateTimeFormatter));
+        paymentRepository.save(payment);
         paymentUtils.updateCampaignFromPayment(payment);
         return ApiResponse.success("Transaction completed successfully");
     }
 
-    private PaymentRequest completePaymentRequest(Payment payment, PaymentRequest paymentReqDTOReq) {
-        paymentReqDTOReq.setOrderId(payment.getOrderId());
-        return paymentReqDTOReq;
-    }
 }

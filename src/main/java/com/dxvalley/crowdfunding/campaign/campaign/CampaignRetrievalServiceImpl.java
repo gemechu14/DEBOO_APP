@@ -17,11 +17,13 @@ import com.dxvalley.crowdfunding.utils.PaginationUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.CacheControl;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 @Service
 @RequiredArgsConstructor
@@ -132,6 +134,7 @@ public class CampaignRetrievalServiceImpl implements CampaignRetrievalService {
         HttpHeaders responseHeaders = PaginationUtils.setPaginationHeaders(campaignPage);
 
         return ResponseEntity.ok()
+                .cacheControl(CacheControl.maxAge(60, TimeUnit.SECONDS))
                 .headers(responseHeaders)
                 .body(campaignDTOList);
     }

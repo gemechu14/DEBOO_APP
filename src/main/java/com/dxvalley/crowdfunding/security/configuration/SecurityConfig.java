@@ -35,23 +35,40 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+
+//        in .csrf().ignoringRequestMatchers("*") allow url like user registration, login, ... that are public and cannot bring harm
+
+        // Configure JWT Authentication Filter
+        JwtAuthenticationFilter jwtAuthenticationFilter = new JwtAuthenticationFilter(authenticationManager(authenticationConfiguration));
+        jwtAuthenticationFilter.setFilterProcessesUrl("/login");
+
         return http
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors()
                 .and()
+                .authenticationProvider(authenticationProvider())
                 .sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 .and()
                 .authorizeHttpRequests(auth -> {
-                    auth.requestMatchers("/**").permitAll();
-//                    auth.requestMatchers("/login").permitAll();
-//                    auth.requestMatchers("/admin/admin-users/**")
-//                            .hasAnyAuthority("Dashboard", "Settings", "Jigii User Management", "Admin User Management", "Campaign Management");
-//
-//                    auth.requestMatchers(HttpMethod.POST, "/admin/admin-users/**").hasAuthority("Admin User Management");
-//                    auth.requestMatchers(HttpMethod.DELETE, "/admin/admin-users/**").hasAuthority("Admin User Management");
-//                    auth.anyRequest().authenticated();
+                    // Public endpoints - no authentication required
+                    auth.requestMatchers(
+                            "/login",
+                            "/api/token/refresh",
+                            "/api/users/register",
+                            "/api/token/**",
+                            "/swagger-ui/**",
+                            "/swagger-ui.html",
+                            "/v3/api-docs/**",
+                            "/v3/api-docs",
+                            "/swagger-resources/**",
+                            "/webjars/**",
+                            "/admin/campaigns/**"
+                    ).permitAll();
+                    
+                    // All other endpoints require authentication
+                    auth.anyRequest().authenticated();
                 })
-                .addFilter(new JwtAuthenticationFilter(authenticationManager(authenticationConfiguration)))
+                .addFilter(jwtAuthenticationFilter)
                 .addFilterBefore(new JwtAuthorizationFilter(), UsernamePasswordAuthenticationFilter.class)
                 .build();
     }

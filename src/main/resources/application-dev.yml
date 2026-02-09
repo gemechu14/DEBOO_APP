@@ -1,6 +1,6 @@
 # Set the configuration for connecting to the PostgreSQL database
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5432/crowdfunding # Database connection URL
-    username: postgres # Database username
-    password: 1313 # Database password
+    url: jdbc:postgresql://10.1.177.120:5432/deboo_app
+    username: postgres
+    password: pass1

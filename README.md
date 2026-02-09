@@ -43,6 +43,21 @@ end
 $$ LANGUAGE plpgsql;
 CREATE TRIGGER tsvectorupdate BEFORE INSERT OR UPDATE ON campaign FOR EACH ROW EXECUTE PROCEDURE campaign_tsvector_trigger();
 
+ALTER TABLE users ADD COLUMN userdocument tsvector;
+
+UPDATE users set userdocument = setweight(array_to_tsvector((select array_agg(distinct substring(lexeme for len))
+from unnest(to_tsvector(full_name)), generate_series(1,length(lexeme)) len)),'A');
+CREATE INDEX userdocument ON users USING GIN (userdocument);
+
+CREATE FUNCTION users_tsvector_trigger() RETURNS trigger As $$
+begin
+new.userdocument =setweight(array_to_tsvector((select array_agg(distinct substring(lexeme for len))
+from unnest(to_tsvector(new.full_name)), generate_series(1,length(lexeme)) len)),'A');
+return new;
+end
+$$ LANGUAGE plpgsql;
+CREATE TRIGGER usertsvectorupdate BEFORE INSERT OR UPDATE ON users FOR EACH ROW EXECUTE PROCEDURE users_tsvector_trigger();
+
 # Troubleshooting
 If you encounter any issues while setting up or running the application,
 please check the application logs for more information. You can also open an issue on the project's GitHub page.

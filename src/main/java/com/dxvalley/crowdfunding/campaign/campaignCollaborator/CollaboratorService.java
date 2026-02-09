@@ -12,7 +12,7 @@ public interface CollaboratorService {
 
     List<CollaboratorResponse> getCollaboratorByCampaignId(Long campaignId);
 
-    CollaboratorResponse sendInvitation(CollaborationReq collaborationReq);
+    void sendInvitation(CollaborationReq collaborationReq);
 
     ResponseEntity<ApiResponse> respondToCollaborationInvitation(Long collaboratorId, boolean accepted);
 

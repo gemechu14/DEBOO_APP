@@ -5,6 +5,7 @@ import com.auth0.jwt.JWTVerifier;
 import com.auth0.jwt.algorithms.Algorithm;
 import com.auth0.jwt.exceptions.JWTVerificationException;
 import com.auth0.jwt.interfaces.DecodedJWT;
+import com.dxvalley.crowdfunding.exception.customException.BadRequestException;
 import com.dxvalley.crowdfunding.security.jwt.JwtTokenUtil;
 import com.dxvalley.crowdfunding.security.service.CustomUserDetailsService;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -31,9 +32,8 @@ public class RefreshController {
     @GetMapping("/api/token/refresh")
     public void refreshToken(HttpServletRequest request, HttpServletResponse response) throws IOException {
         String authorizationHeader = request.getHeader(AUTHORIZATION);
-        if (authorizationHeader == null || !authorizationHeader.startsWith("Bearer ")) {
-            throw new RuntimeException("Missing refresh token");
-        }
+        if (authorizationHeader == null || !authorizationHeader.startsWith("Bearer "))
+            throw new BadRequestException("Missing refresh token");
 
         String refreshToken = authorizationHeader.substring("Bearer ".length());
         try {

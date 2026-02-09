@@ -1,5 +1,6 @@
 package com.dxvalley.crowdfunding.admin.user;
 
+import com.dxvalley.crowdfunding.campaign.campaign.dto.CampaignDTO;
 import com.dxvalley.crowdfunding.exception.customException.ResourceNotFoundException;
 import com.dxvalley.crowdfunding.userManager.user.UserRepository;
 import com.dxvalley.crowdfunding.userManager.user.UserStatus;
@@ -7,8 +8,11 @@ import com.dxvalley.crowdfunding.userManager.user.UserUtils;
 import com.dxvalley.crowdfunding.userManager.user.Users;
 import com.dxvalley.crowdfunding.userManager.userDTO.UserMapper;
 import com.dxvalley.crowdfunding.userManager.userDTO.UserResponse;
-import com.dxvalley.crowdfunding.utils.ApiResponse;
+import com.dxvalley.crowdfunding.utils.PaginationUtils;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
@@ -20,37 +24,38 @@ public class AdminUserService {
     private final UserRepository userRepository;
     private final UserUtils userUtils;
 
-    public List<UserResponse> getUsers() {
-        List<Users> users = this.userRepository.findAll();
-        if (users.isEmpty()) {
-            throw new ResourceNotFoundException("Currently, There is no User");
-        } else {
-            return users.stream().map(UserMapper::toUserResponse).toList();
-        }
+    public ResponseEntity<List<UserResponse>> getUsers(Pageable pageable) {
+        Page<Users> users = userRepository.findAll(pageable);
+
+        List<UserResponse> userResponseList = users.stream()
+                .map(UserMapper::toUserResponse)
+                .toList();
+
+        HttpHeaders responseHeaders = PaginationUtils.setPaginationHeaders(users);
+        return ResponseEntity.ok()
+                .headers(responseHeaders)
+                .body(userResponseList);
     }
 
-    public UserResponse getUserById(Long userId) {
-        return UserMapper.toUserResponse(this.userUtils.utilGetUserByUserId(userId));
+    public List<UserResponse> searchUsers(String searchParam) {
+        String[] searchParamArray = searchParam.trim().split("\\W+");
+        String searchPattern = String.join("|", searchParamArray);
+
+        List<Users> users = userRepository.searchForUsers(searchPattern);
+        if (users.isEmpty())
+            throw new ResourceNotFoundException("No users found with this search parameter.");
+
+        return users.stream().map(UserMapper::toUserResponse).toList();
+
     }
 
-    public UserResponse getUserByUsername(String username) {
-        return UserMapper.toUserResponse(this.userUtils.utilGetUserByUsername(username));
-    }
-
-    public UserResponse activate_ban(Long userId) {
-        Users user = this.userUtils.utilGetUserByUserId(userId);
-        if (user.getUserStatus().equals(UserStatus.ACTIVE)) {
+    public UserResponse activateBanUser(Long userId) {
+        Users user = userUtils.utilGetUserByUserId(userId);
+        if (user.getUserStatus().equals(UserStatus.ACTIVE))
             user.setUserStatus(UserStatus.BANNED);
-        } else {
+        else
             user.setUserStatus(UserStatus.ACTIVE);
-        }
 
-        return UserMapper.toUserResponse((Users)this.userRepository.save(user));
-    }
-
-    public ResponseEntity<ApiResponse> delete(String username) {
-        Users user = this.userUtils.utilGetUserByUsername(username);
-        this.userRepository.delete(user);
-        return ApiResponse.success("User Deleted Successfully");
+        return UserMapper.toUserResponse(userRepository.save(user));
     }
 }

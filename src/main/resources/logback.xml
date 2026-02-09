@@ -9,13 +9,11 @@
         </encoder>
     </appender>
 
-    <!-- Rolling File Appender -->
+    <!-- Rolling CampaignFile Appender -->
     <appender name="ROLLING_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
         <file>${LOG_DIR}/application.log</file>
         <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
             <fileNamePattern>${LOG_DIR}/archive/application-%d{yyyy-MM-dd}.%i.log.gz</fileNamePattern>
-            <maxHistory>30</maxHistory>
-            <totalSizeCap>200MB</totalSizeCap>
             <timeBasedFileNamingAndTriggeringPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP">
                 <maxFileSize>10MB</maxFileSize>
             </timeBasedFileNamingAndTriggeringPolicy>
@@ -35,7 +33,7 @@
         <appender-ref ref="ROLLING_FILE"/>
     </appender>
 
-    <!-- Payment-specific File Appender -->
+    <!-- Payment-specific CampaignFile Appender -->
     <appender name="PAYMENT_FILE" class="ch.qos.logback.core.FileAppender">
         <file>${LOG_DIR}/payment.log</file>
         <encoder>
@@ -48,8 +46,6 @@
         </encoder>
         <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
             <fileNamePattern>${LOG_DIR}/archive/payment-%d{yyyy-MM-dd}.%i.log.gz</fileNamePattern>
-            <maxHistory>120</maxHistory>
-            <totalSizeCap>200MB</totalSizeCap>
             <timeBasedFileNamingAndTriggeringPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP">
                 <maxFileSize>10MB</maxFileSize>
             </timeBasedFileNamingAndTriggeringPolicy>
@@ -61,11 +57,18 @@
         <appender-ref ref="PAYMENT_FILE"/>
     </appender>
 
-    <springProfile name="dev">
-        <root level="INFO">
-            <appender-ref ref="CONSOLE"/>
-        </root>
-    </springProfile>
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="ASYNC"/>
+    </root>
+
+    <!-- Logger for specific package -->
+    <logger name="com.dxvalley.crowdfunding.paymentManager" level="INFO" additivity="false">
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="ASYNC_PAYMENT"/>
+    </logger>
+
 
     <springProfile name="prod">
         <!-- Root Logger -->
@@ -75,7 +78,7 @@
         </root>
 
         <!-- Logger for specific package -->
-        <logger name="com.dxvalley.crowdfunding.payment" level="INFO" additivity="false">
+        <logger name="com.dxvalley.crowdfunding.paymentManager" level="INFO" additivity="false">
             <appender-ref ref="CONSOLE"/>
             <appender-ref ref="ASYNC_PAYMENT"/>
         </logger>

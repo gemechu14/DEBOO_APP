@@ -1,2 +1,19 @@
+#database Configuration
+spring:
+  datasource:
+    url: jdbc:postgresql://10.1.152.57:5432/deboo_app
+    username: postgres
+    password: '@deboo@app#'
 
+  jpa:
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: update
 
+database:
+  seed: false
+
+# Secret key for jwt
+SECRET_KEY: "AB(G+KbPeShVkYp3s6v9y$B&E)H@McQf"

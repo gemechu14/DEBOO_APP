@@ -31,6 +31,7 @@ public class Payment {
     private String transactionId;
     private String payerFullName;
     private String paymentContactInfo;
+    private String paymentAccount;
     private String transactionOrderedDate;
     private String transactionCompletedDate;
     private Boolean isAnonymous;
@@ -43,4 +44,5 @@ public class Payment {
         this.orderId = orderId;
         this.transactionOrderedDate = transactionOrderedDate;
     }
+
 }

@@ -45,6 +45,7 @@ public class EmailServiceImpl implements EmailService {
         try {
             MimeMessage mimeMessage = this.mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, "utf-8");
+            helper.setFrom("noreply_debbofund@coopbankoromiasc.com");
             helper.setText(emailBody, true);
             helper.setTo(recipientEmail);
             helper.setSubject(emailSubject);
@@ -52,7 +53,7 @@ public class EmailServiceImpl implements EmailService {
             return CompletableFuture.completedFuture(new ApiResponse(HttpStatus.OK, "Email sent successfully."));
         } catch (MailException | MessagingException ex) {
             log.error("An error occurred in {}.{} while sending email. Details: {}", new Object[]{this.getClass().getSimpleName(), Thread.currentThread().getStackTrace()[1].getMethodName(), ex.getMessage()});
-            return CompletableFuture.completedFuture(new ApiResponse(HttpStatus.INTERNAL_SERVER_ERROR, "Cannot send email due to Internal Server Error. Please try again later."));
+            return CompletableFuture.completedFuture(new ApiResponse(HttpStatus.SERVICE_UNAVAILABLE, "Cannot send email due to Internal Server Error. Please try again later."));
         }
     }
 }

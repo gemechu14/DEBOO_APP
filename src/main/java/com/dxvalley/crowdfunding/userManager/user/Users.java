@@ -2,6 +2,7 @@ package com.dxvalley.crowdfunding.userManager.user;
 
 import com.dxvalley.crowdfunding.userManager.authority.Authority;
 import com.dxvalley.crowdfunding.userManager.role.Role;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -20,28 +21,46 @@ public class Users implements UserDetails {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private Long userId;
+
     @Column(nullable = false, unique = true)
     private String username;
+
+    @JsonIgnore
     @Column(nullable = false)
     private String password;
+
     @Column(nullable = false)
     private String fullName;
+
     private String avatarUrl;
+
     private String biography;
+
     private String website;
-    @Column(unique = true)
+
     private String email;
+
     private String address;
+
     @Enumerated(EnumType.STRING)
     private UserStatus userStatus;
+
     private short totalCampaigns;
+
     private short contributions;
+
     private double totalAmountSpent;
+
     private String createdAt;
+
     private String editedAt;
+
     private String editedBy;
+
     private boolean verified;
+
     private String lastLogin;
+
     @OneToOne(fetch = FetchType.EAGER)
     private Role role;
 

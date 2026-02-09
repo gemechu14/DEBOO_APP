@@ -120,7 +120,7 @@ public class UserServiceImpl implements UserService {
         String code;
         if (emailService.isValidEmail(username)) {
             code = UUID.randomUUID().toString();
-            String link = "http://10.100.51.60/resetPassword/" + code;
+            String link = "https://debo.coopbankoromiasc.com/resetPassword/" + code;
             emailService.send(user.getUsername(), EmailBuilder.emailBuilderForPasswordReset(user.getFullName(), link), "Reset your password");
             confirmationTokenService.saveConfirmationToken(user, code, 30);
             return ApiResponse.success("Please check your email");
@@ -132,18 +132,9 @@ public class UserServiceImpl implements UserService {
         }
     }
 
-    @Transactional
     @Override
     public ResponseEntity<ApiResponse> resetPassword(ResetPassword resetPassword) {
-        ConfirmationToken confirmationToken = confirmationTokenService.checkTokenExpiration(resetPassword.getToken());
-        String username = confirmationToken.getUser().getUsername();
-        Users user = userUtils.utilGetUserByUsername(username);
-
-        user.setPassword(passwordEncoder.encode(resetPassword.getPassword()));
-        user.setEditedAt(LocalDateTime.now().format(dateTimeFormatter));
-        userUtils.saveUser(user);
-        confirmationTokenRepository.delete(confirmationToken);
-
-        return ApiResponse.success("Hooray! Your password has been successfully reset.");
+        return null;
     }
+
 }

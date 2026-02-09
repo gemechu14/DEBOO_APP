@@ -77,11 +77,13 @@ class ThreadPoolProperties {
 }
 
 @Component
+@Slf4j
 class CustomAsyncExceptionHandler implements AsyncUncaughtExceptionHandler {
 
     @Override
     public void handleUncaughtException(Throwable throwable, Method method, Object... params) {
-        throw new AsyncMethodException(throwable.getMessage());
+        log.error("Uncaught exception in async method: {} with parameters: {}", method.getName(), params, throwable);
+        throw new AsyncMethodException("Async method execution failed: " + throwable.getMessage());
     }
 
 }

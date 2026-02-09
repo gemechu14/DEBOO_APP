@@ -11,7 +11,13 @@ public class PaymentMapper {
         paymentResponse.setAmount(payment.getAmount());
         paymentResponse.setCurrency(payment.getCurrency());
         paymentResponse.setPaymentStatus(payment.getPaymentStatus());
-        paymentResponse.setPayerFullName(payment.getIsAnonymous() ? "Anonymous" : payment.getPayerFullName());
+
+        String payerFullName = payment.getIsAnonymous() ? "Anonymous" : payment.getPayerFullName();
+        if (payerFullName != null)
+            paymentResponse.setPayerFullName(payerFullName.toUpperCase());
+        else
+            paymentResponse.setPayerFullName("Anonymous");
+
         paymentResponse.setTransactionCompletedDate(payment.getTransactionCompletedDate());
         paymentResponse.setPaymentProcessor(payment.getPaymentProcessor());
         paymentResponse.setCampaignId(payment.getCampaign().getId());
