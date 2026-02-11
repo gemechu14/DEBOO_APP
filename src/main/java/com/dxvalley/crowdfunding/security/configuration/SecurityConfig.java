@@ -62,7 +62,10 @@ public class SecurityConfig {
                             "/v3/api-docs",
                             "/swagger-resources/**",
                             "/webjars/**",
-                            "/admin/campaigns/**"
+                            "/admin/campaigns/**",
+                            "/admin/statistics/**",
+                            "/admin/users/**"
+                            
                     ).permitAll();
                     
                     // All other endpoints require authentication

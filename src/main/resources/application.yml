@@ -119,11 +119,14 @@ database:
 SECRET_KEY: "AB(G+KbPeShVkYp3s6v9y$B&E)H@McQf" #only for test
 
 # Cloudinary configuration
+# cloudinary:
+#   cloud_name: do394twgw
+#   api_key: 563676698242191
+#   api_secret: fYRKyRcysOZmtWP06cgXRu_Fpq0
 cloudinary:
-  cloud_name: do394twgw
-  api_key: 563676698242191
-  api_secret: fYRKyRcysOZmtWP06cgXRu_Fpq0
-
+  cloud_name: deboApp
+  api_key: 327547443733551
+  api_secret: LJJpJJwv1Rz25l4h2MGuwMaRRLs
 
 
 # Thread Pool Configuration
