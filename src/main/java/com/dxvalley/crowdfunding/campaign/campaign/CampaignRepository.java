@@ -32,4 +32,8 @@ public interface CampaignRepository extends JpaRepository<Campaign, Long> {
             "ORDER BY ts_rank(document,plainto_tsquery(:searchValue)) DESC;", nativeQuery = true)
     List<Campaign> searchForCampaigns(String searchValue);
 
+    // New method: Find campaigns by funding type name and stages
+    @Query("SELECT c FROM Campaign c WHERE c.fundingType.name = :fundingTypeName AND c.campaignStage IN :stages")
+    Page<Campaign> findByFundingTypeNameAndCampaignStageIn(String fundingTypeName, List<CampaignStage> stages, Pageable pageable);
+
 }

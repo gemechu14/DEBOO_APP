@@ -28,6 +28,9 @@ public class FileUploadServiceImpl implements FileUploadService {
     
     @Value("${file.upload.directory:upload}")
     private String uploadDirectory;
+    
+    @Value("${file.upload.base-url:}")
+    private String baseUrl;
 
     public String uploadFile(MultipartFile multipartFile) {
         try {
@@ -51,8 +54,14 @@ public class FileUploadServiceImpl implements FileUploadService {
             // Save file to upload directory
             Files.copy(multipartFile.getInputStream(), filePath);
             
-            // Return URL path that can be accessed via static resource handler
-            String fileUrl = "/uploads/" + fileName;
+            // Build file URL path
+            String filePathUrl = "/uploads/" + fileName;
+            
+            // Prepend base URL if configured
+            String fileUrl = (baseUrl != null && !baseUrl.isEmpty()) 
+                ? baseUrl + filePathUrl 
+                : filePathUrl;
+            
             log.info("File uploaded successfully: {}", fileUrl);
             
             return fileUrl;
@@ -106,20 +115,26 @@ public class FileUploadServiceImpl implements FileUploadService {
     
     public void deleteFile(String fileUrl) {
         try {
-            // Extract filename from URL (format: /uploads/filename)
+            // Extract filename from URL (format: /uploads/filename or https://domain/uploads/filename)
             if (fileUrl == null || fileUrl.isEmpty()) {
                 log.warn("File URL is null or empty, cannot delete file");
                 return;
             }
             
-            // Check if it's a local file (starts with /uploads/)
-            if (!fileUrl.startsWith("/uploads/")) {
+            // Extract filename from URL - handle both full URL and path-only
+            String fileName;
+            if (fileUrl.contains("/uploads/")) {
+                // Extract filename from either full URL or path
+                int uploadsIndex = fileUrl.indexOf("/uploads/");
+                fileName = fileUrl.substring(uploadsIndex + "/uploads/".length());
+            } else if (fileUrl.startsWith("/uploads/")) {
+                // Path-only format
+                fileName = fileUrl.substring("/uploads/".length());
+            } else {
                 log.info("File URL is not a local file (might be external URL), skipping deletion: {}", fileUrl);
                 return;
             }
             
-            // Extract filename from URL
-            String fileName = fileUrl.substring("/uploads/".length());
             if (fileName.isEmpty()) {
                 log.warn("Cannot extract filename from URL: {}", fileUrl);
                 return;

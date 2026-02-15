@@ -109,6 +109,16 @@ public class CampaignController {
         return campaignRetrievalService.getCampaignsByFundingType(fundingTypeId, pageable);
     }
 
+    @GetMapping("/donations")
+    ResponseEntity<List<CampaignDTO>> getDonationCampaigns(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String sortDirection) {
+        Pageable pageable = PaginationUtils.createPageableWithSorting(page, size, sortBy, sortDirection);
+        return campaignRetrievalService.getDonationCampaigns(pageable);
+    }
+
     @GetMapping("/search")
     ResponseEntity<List<CampaignDTO>> searchCampaigns(@RequestParam String searchParam) {
         return ResponseEntity.ok(campaignRetrievalService.searchCampaigns(searchParam));

@@ -182,3 +182,4 @@ After fix:
 4. **Restart:** `sudo systemctl restart deboo.service`
 5. **Test:** `curl -k https://10.1.151.56:8181/uploads/1770896032701_3.webp`
 
+

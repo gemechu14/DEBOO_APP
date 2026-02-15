@@ -84,6 +84,16 @@ public class CampaignRetrievalServiceImpl implements CampaignRetrievalService {
     }
 
     @Override
+    public ResponseEntity<List<CampaignDTO>> getDonationCampaigns(Pageable pageable) {
+        // Filter by funding type name "Donation" and stages FUNDING or COMPLETED
+        Page<Campaign> campaignPage = campaignRepository.findByFundingTypeNameAndCampaignStageIn("Donation", campaignStages, pageable);
+        if (campaignPage.isEmpty())
+            throw new ResourceNotFoundException("There are no donation campaigns available in FUNDING or COMPLETED stage.");
+
+        return buildResponse(campaignPage);
+    }
+
+    @Override
     public List<CampaignDTO> getCampaignsByOwner() {
         String username = currentLoggedInUser.getUserName();
         List<Campaign> campaigns = campaignUtils.getCampaignsByUserUsername(username);

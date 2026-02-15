@@ -14,6 +14,7 @@ public interface CampaignRetrievalService {
     ResponseEntity<List<CampaignDTO>> getCampaignByCategory(Short categoryId,Pageable pageable);
     ResponseEntity<List<CampaignDTO>> getCampaignBySubCategory(Short subCategoryId,Pageable pageable);
     ResponseEntity<List<CampaignDTO>> getCampaignsByFundingType(Short fundingTypeId,Pageable pageable);
+    ResponseEntity<List<CampaignDTO>> getDonationCampaigns(Pageable pageable);
     List<CampaignDTO> getCampaignsByOwner(String username);
     List<CampaignDTO> getCampaignsByOwner();
     List<CampaignDTO> searchCampaigns(String searchParam);

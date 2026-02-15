@@ -133,6 +133,7 @@ SECRET_KEY: "AB(G+KbPeShVkYp3s6v9y$B&E)H@McQf" #only for test
 file:
   upload:
     directory: upload  # Directory where uploaded files will be stored
+    base-url: https://localhost:8181  # Base URL for full file URLs (empty for relative paths)
 
 
 # Thread Pool Configuration
