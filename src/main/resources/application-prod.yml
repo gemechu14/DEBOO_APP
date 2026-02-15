@@ -1,3 +1,37 @@
+# # Server Configuration with HTTPS
+# server:
+#   port: 8181  # HTTPS port (changed to match your access)
+#   address: 0.0.0.0  # Listen on all network interfaces
+#   ssl:
+#     enabled: true
+#     key-store-type: PKCS12
+#     key-store: classpath:certificate/Coop_Server_Side_SSL_Cert.p12
+#     key-store-password: C3rT_P@ss!
+#     key-alias: diaspora_banking
+#     protocol: TLS
+#     enabled-protocols: TLSv1.2,TLSv1.3
+
+# #database Configuration
+# spring:
+#   datasource:
+#     url: jdbc:postgresql://10.1.152.57:5432/deboo_app
+#     username: postgres
+#     password: '@deboo@app#'
+
+#   jpa:
+#     properties:
+#       hibernate:
+#         dialect: org.hibernate.dialect.PostgreSQLDialect
+#     hibernate:
+#       ddl-auto: update
+
+# database:
+#   seed: false
+
+# # Secret key for jwt
+# SECRET_KEY: "AB(G+KbPeShVkYp3s6v9y$B&E)H@McQf"
+
+
 #database Configuration
 spring:
   datasource:
@@ -17,3 +51,7 @@ database:
 
 # Secret key for jwt
 SECRET_KEY: "AB(G+KbPeShVkYp3s6v9y$B&E)H@McQf"
+# File upload configuration for production - use absolute path
+file:
+  upload:
+    directory: /var/deboo-app/upload  # Absolute path where files are actually stored

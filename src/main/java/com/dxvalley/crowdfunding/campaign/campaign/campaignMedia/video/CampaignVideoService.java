@@ -4,6 +4,7 @@ import com.dxvalley.crowdfunding.campaign.campaign.Campaign;
 import com.dxvalley.crowdfunding.campaign.campaign.CampaignStage;
 import com.dxvalley.crowdfunding.campaign.campaign.campaignUtils.CampaignUtils;
 import com.dxvalley.crowdfunding.exception.customException.ResourceNotFoundException;
+import com.dxvalley.crowdfunding.fileUploadManager.FileUploadService;
 import com.dxvalley.crowdfunding.utils.ApiResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -20,6 +21,7 @@ public class CampaignVideoService {
     private final CampaignVideoRepository campaignVideoRepository;
     private final CampaignUtils campaignUtils;
     private final DateTimeFormatter dateTimeFormatter;
+    private final FileUploadService fileUploadService;
 
     public CampaignVideo addVideo(Long campaignId, String campaignVideoUrl) {
         Campaign campaign = this.campaignUtils.getCampaignById(campaignId);
@@ -51,6 +53,11 @@ public class CampaignVideoService {
 
         CampaignVideo video = campaign.getVideo();
         if (video != null && video.getVideoId().equals(mediaId)) {
+            // Delete the physical file if it's a local file (starts with /uploads/)
+            if (video.getVideoUrl() != null && video.getVideoUrl().startsWith("/uploads/")) {
+                fileUploadService.deleteFile(video.getVideoUrl());
+            }
+            // Remove from campaign and database
             campaign.setVideo(null);
             campaignUtils.saveCampaign(campaign);
             campaignVideoRepository.deleteById(mediaId);

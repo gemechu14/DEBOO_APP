@@ -8,4 +8,6 @@ public interface FileUploadService {
     String uploadFile(MultipartFile multipartFile);
 
     List<String> uploadFiles(List<MultipartFile> files);
+    
+    void deleteFile(String fileUrl);
 }

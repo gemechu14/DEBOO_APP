@@ -68,8 +68,13 @@ public class CampaignImageService {
         boolean fileFound = false;
 
         for (Iterator<CampaignImage> iterator = campaignImages.iterator(); iterator.hasNext(); ) {
-            CampaignImage campaignFile = iterator.next();
-            if (campaignFile.getImageId().equals(mediaId)) {
+            CampaignImage campaignImage = iterator.next();
+            if (campaignImage.getImageId().equals(mediaId)) {
+                // Delete the physical file from the upload directory
+                if (campaignImage.getImageUrl() != null) {
+                    fileUploadService.deleteFile(campaignImage.getImageUrl());
+                }
+                // Remove from campaign and database
                 iterator.remove();
                 campaign.setImages(campaignImages);
                 campaignUtils.saveCampaign(campaign);

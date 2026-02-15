@@ -1,21 +1,22 @@
 server:
-  port: 8181
-  # SSL configuration - commented out for local development
-  # Uncomment for production/HTTPS
-  # ssl:
-  #   key-store-type: PKCS12
-  #   key-store: classpath:certificate/Coop_Server_Side_SSL_Cert.p12
-  #   key-store-password: C3rT_P@ss!
-  #   key-alias: diaspora_banking
+  port: 8181  # HTTPS port
+  ssl:
+    enabled: true
+    key-store-type: PKCS12
+    key-store: classpath:certificate/Coop_Server_Side_SSL_Cert.p12
+    key-store-password: C3rT_P@ss!
+    key-alias: diaspora_banking
+    protocol: TLS
+    enabled-protocols: TLSv1.2,TLSv1.3
 
 spring:
   application:
     name: JIGII-CROWDFUNDING
 
   datasource:
-       url: jdbc:postgresql://localhost:5432/deboo_app
-       username: postgres
-       password: pass1
+      #  url: jdbc:postgresql://localhost:5432/deboo_app
+      #  username: postgres
+      #  password: pass1
     # url: jdbc:postgresql://10.1.152.57:5432/deboo_app
     # username: postgres
     # password: '@deboo@app#'
@@ -23,9 +24,9 @@ spring:
   #    username: postgres
   #    password: 1313
 
-  #    url: jdbc:postgresql://10.1.152.57:5432/deboo_app
-  #    username: postgres
-  #    password: '@deboo@app#'
+     url: jdbc:postgresql://10.1.152.57:5432/deboo_app
+     username: postgres
+     password: '@deboo@app#'
 
   jpa:
     properties:
@@ -118,15 +119,20 @@ database:
 # Secret key for jwt
 SECRET_KEY: "AB(G+KbPeShVkYp3s6v9y$B&E)H@McQf" #only for test
 
-# Cloudinary configuration
+# Cloudinary configuration - commented out for local file storage
 # cloudinary:
 #   cloud_name: do394twgw
 #   api_key: 563676698242191
 #   api_secret: fYRKyRcysOZmtWP06cgXRu_Fpq0
-cloudinary:
-  cloud_name: deboApp
-  api_key: 327547443733551
-  api_secret: LJJpJJwv1Rz25l4h2MGuwMaRRLs
+# cloudinary:
+#   cloud_name: deboApp
+#   api_key: 327547443733551
+#   api_secret: LJJpJJwv1Rz25l4h2MGuwMaRRLs
+
+# File upload configuration for local storage
+file:
+  upload:
+    directory: upload  # Directory where uploaded files will be stored
 
 
 # Thread Pool Configuration
@@ -174,6 +180,196 @@ payment:
       initiate: https://paymentservicebackendapp.coopbankoromiasc.com:9094/api/v1/otp/send
       funstransfer: https://paymentservicebackendapp.coopbankoromiasc.com:9094/api/v1/payment/internal/fundtransfer
       ebirr: https://paymentservicebackendapp.coopbankoromiasc.com:9094/api/v1/payment/ebirr
+
+
+
+
+
+
+
+
+# server:
+#   port: 8181  # HTTPS port
+#   ssl:
+#     enabled: true
+#     key-store-type: PKCS12
+#     key-store: classpath:certificate/Coop_Server_Side_SSL_Cert.p12
+#     key-store-password: C3rT_P@ss!
+#     key-alias: diaspora_banking
+#     protocol: TLS
+#     enabled-protocols: TLSv1.2,TLSv1.3
+
+# spring:
+#   application:
+#     name: JIGII-CROWDFUNDING
+
+#   datasource:
+#       #  url: jdbc:postgresql://localhost:5432/deboo_app
+#       #  username: postgres
+#       #  password: pass1
+#     # url: jdbc:postgresql://10.1.152.57:5432/deboo_app
+#     # username: postgres
+#     # password: '@deboo@app#'
+#   #    url: jdbc:postgresql://10.1.177.120:5432/deboo_app
+#   #    username: postgres
+#   #    password: 1313
+
+#      url: jdbc:postgresql://10.1.152.57:5432/deboo_app
+#      username: postgres
+#      password: '@deboo@app#'
+
+#   jpa:
+#     properties:
+#       hibernate:
+#         dialect: org.hibernate.dialect.PostgreSQLDialect
+#       show-sql: true
+#     hibernate:
+#       ddl-auto: update  #create/create-drop/update the database schema. 'update' creates tables if not found
+
+#   mvc:
+#     converters:
+#       preferred-json-mapper: gson
+
+#   # Set the configuration for handling multipart file uploads
+#   servlet:
+#     multipart:
+#       max-file-size: 100MB # Maximum size of each file in a multipart request
+#       max-request-size: 100MB # Maximum size of the entire multipart request
+
+#   #  email configuration
+#   mail:
+#     host: smtp.gmail.com
+#     port: 587
+#     username: deboocrowdfunding@gmail.com
+#     password: lfwlawgdjwpnowks
+#     properties:
+#       mail:
+#         smtp:
+#           auth: true
+#           starttls:
+#             enable: true
+
+# #mail:
+# #  host: smtp.gmail.com
+# #  port: 587
+# #  username: deboocrowdfunding@gmail.com
+# #  password: lfwlawgdjwpnowks
+# #  properties:
+# #    mail:
+# #      smtp:
+# #        auth: true
+# #        starttls:
+# #          enable: true
+
+
+# #  mail:
+# #    host: smtp.coopbankoromiasc.com
+# ##    port: 25
+# #    username: noreply_debbofund@coopbank.local
+# #    password: N0rep1y7ujm<KI*
+# #    properties:
+# #      mail:
+# #        smtp:
+# #          auth: false
+# #          starttls:
+# #            enable: true
+# #            ssl:
+# #              enable: false
+
+# #  mail:
+# #    host: your_smtp_server_host
+# #    port: your_smtp_server_port
+# #    username: # leave empty or remove this line
+# #    password: # leave empty or remove this line
+# #    properties:
+# #      mail:
+# #        smtp:
+# #          auth: false
+# #          starttls:
+# #            enable: true # adjust accordingly based on your server
+# #        ssl:
+# #          trust: # adjust accordingly based on your server
+# #
+
+
+# #  As per our discussion over phone, we have prepared new smtp email address which only send an email but not receive and email with the following details;
+# #  Email accnt = noreply_debbofund@coopbankoromiasc.com
+# #  Server/host= smtp.coopbankoromiasc.com/10.1.150.150 , recommended is (smtp.coopbankoromiasc.com)
+# #Port : 25   if no authentication and Secure Mode: None
+# #Port : 587 if your application needs authentication
+# #Username : noreply_debbofund@coopbank.local
+# #Password : N0rep1y7ujm<KI*
+# #Primary DNS: 10.1.71.10
+
+# # Set the conditional property for seeding the database
+# # NOTE: Set it to true to enable automatic seeding on first run (only seeds if data doesn't exist)
+# database:
+#   seed: true
+
+# # Secret key for jwt
+# SECRET_KEY: "AB(G+KbPeShVkYp3s6v9y$B&E)H@McQf" #only for test
+
+# # Cloudinary configuration - commented out for local file storage
+# # cloudinary:
+# #   cloud_name: do394twgw
+# #   api_key: 563676698242191
+# #   api_secret: fYRKyRcysOZmtWP06cgXRu_Fpq0
+# # cloudinary:
+# #   cloud_name: deboApp
+# #   api_key: 327547443733551
+# #   api_secret: LJJpJJwv1Rz25l4h2MGuwMaRRLs
+
+# # File upload configuration for local storage
+# file:
+#   upload:
+#     directory: upload  # Directory where uploaded files will be stored
+
+
+# # Thread Pool Configuration
+# threadpool:
+#   core-pool-size: 20
+#   max-pool-size: 50
+#   queue-capacity: 100
+
+# #APP_CONNECT environment variable
+# APP_CONNECT:
+#   CHECK_BANK_ACCOUNT_URI: http://10.1.230.6:7081/v1/cbo/
+#   OPT_URI: http://10.1.230.6:7081/v1/otp/
+
+# # CHAPA environment variable
+# chapa:
+#   clientId: f369437e-27cd-4c4c-af4a-8a2796ce019d
+#   secrateKey: 24422f71-238c-4152-b2ee-fb1066ae8db6
+#   apiKey: 24422f71-238c-4152-b2ee-fb1066ae8db6
+#   url: https://souqpass.coopbankoromiasc.com/api/chapainitiate
+#   authToken: CHASECK_TEST-yYIzuuO7PFhP9PhX2LQQkXQxB2GoPofP
+
+# #EBIRR environment variable
+# ebirr:
+#   clientId: f2d88233-a3c4-4794-a570-36d114cf5f32
+#   secrateKey: 6d7bb74a-6256-48ff-9903-6ca45ba6ea74
+#   apiKey: 7eea02a5-bc82-430c-bb44-d8e10a1a9427
+#   url: https://10.1.151.51:5000/api/EbirrPayment
+
+# #COOPASS environment variable
+# coopass:
+#   clientId: f2d88233-a3c4-4794-a570-36d114cf5f32
+#   secrateKey: 6d7bb74a-6256-48ff-9903-6ca45ba6ea74
+#   apiKey: 7eea02a5-bc82-430c-bb44-d8e10a1a9427
+#   url: https://10.1.151.51:5000/api/initiatePayment
+
+# appUrl:
+#   collaborator: https://debo.coopbankoromiasc.com/invitationDetail/
+#   paymentCallBack: https://10.1.177.121/api/payment/updateStatus/
+#   returnUrl: https://10.1.177.121/api/payment/updateStatus/
+
+# payment:
+#   acc2acc:
+#     payment:
+#       token: https://paymentservicebackendapp.coopbankoromiasc.com:9094/api/v1/auth/authenticate
+#       initiate: https://paymentservicebackendapp.coopbankoromiasc.com:9094/api/v1/otp/send
+#       funstransfer: https://paymentservicebackendapp.coopbankoromiasc.com:9094/api/v1/payment/internal/fundtransfer
+#       ebirr: https://paymentservicebackendapp.coopbankoromiasc.com:9094/api/v1/payment/ebirr
 
 
 

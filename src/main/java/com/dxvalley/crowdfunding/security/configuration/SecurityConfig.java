@@ -64,7 +64,14 @@ public class SecurityConfig {
                             "/webjars/**",
                             "/admin/campaigns/**",
                             "/admin/statistics/**",
-                            "/admin/users/**"
+                            "/admin/users/**",
+                            "/uploads/**",  // Allow public access to uploaded files
+                            "/api/campaigns/**",  // Allow public access to all campaign endpoints (GET requests)
+                            "/api/payment-gateways/**",  // Allow public access to payment gateways
+                            "/api/setting/**",  // Allow public access to settings
+                            "/api/payment/account-2-account/initiate",  // Allow public access to account-2-account payment initiation
+                            "/api/payment/account-2-account/pay",  // Allow public access to account-2-account payment
+                            "/api/payment/payWithEbirr"  // Allow public access to Ebirr payment
                             
                     ).permitAll();
                     

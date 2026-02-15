@@ -75,7 +75,13 @@ public class CampaignFileService {
                 .findFirst();
 
         if (optionalCampaignFile.isPresent()) {
-            campaign.getFiles().remove(optionalCampaignFile.get());
+            CampaignFile fileToDelete = optionalCampaignFile.get();
+            // Delete the physical file from the upload directory
+            if (fileToDelete.getFileUrl() != null) {
+                fileUploadService.deleteFile(fileToDelete.getFileUrl());
+            }
+            // Remove from campaign and database
+            campaign.getFiles().remove(fileToDelete);
             campaignUtils.saveCampaign(campaign);
             return ApiResponse.success("File deleted successfully.");
         } else
