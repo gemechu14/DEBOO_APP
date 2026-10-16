@@ -54,6 +54,12 @@ public class PaymentController {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response.toString());
     }
 
+    // Temporary: records a donation without calling a payment gateway
+    @PostMapping("/simulate")
+    public ResponseEntity<ApiResponse> simulatePayment(@RequestBody @Valid SimulatedPaymentRequest simulatedPaymentRequest) {
+        return paymentOperationService.recordSimulatedPayment(simulatedPaymentRequest);
+    }
+
     @PutMapping("/updateStatus/{orderId}")
     public ResponseEntity<ApiResponse> updateStatus(@PathVariable String orderId, @RequestBody @Valid PaymentUpdateReq paymentUpdateReq) {
         return paymentOperationService.updateStatus(orderId, paymentUpdateReq);

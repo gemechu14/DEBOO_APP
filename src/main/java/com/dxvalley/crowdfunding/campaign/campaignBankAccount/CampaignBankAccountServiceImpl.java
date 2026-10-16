@@ -45,6 +45,8 @@ public class CampaignBankAccountServiceImpl implements CampaignBankAccountServic
         Campaign campaign = campaignUtils.getCampaignById(accountAddReq.getCampaignId());
         String accountNumber = accountAddReq.getAccountNumber();
         String accountOwner = accountAddReq.getAccountOwner();
+        if (accountOwner == null || accountOwner.isBlank())
+            accountOwner = campaign.getUser().getFullName();
         validateBankAccount(accountNumber, campaign);
         CampaignBankAccount campaignBankAccount = getOrCreateCampaignBankAccount(accountNumber, accountOwner);
         campaign.setBankAccount(campaignBankAccount);

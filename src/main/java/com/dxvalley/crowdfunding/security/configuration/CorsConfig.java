@@ -22,10 +22,11 @@ public class CorsConfig {
             @Override
             public void addCorsMappings(CorsRegistry registry) {
                 registry.addMapping("/**")
-                        .allowedOrigins("*") // Allow all origins
+                        .allowedOriginPatterns("*") // Allow all origins (works with credentials)
                         .allowedMethods("*") // Allow all HTTP methods
                         .allowedHeaders("*") // Allow all headers
-                        .exposedHeaders("*");
+                        .exposedHeaders("*")
+                        .allowCredentials(true);
             }
             
             @Override

@@ -47,6 +47,10 @@ public class FileUploadServiceImpl implements FileUploadService {
                 originalFilename = "file_" + System.currentTimeMillis();
             }
             
+            // Replace spaces and URL-unsafe characters so the file URL works as-is
+            originalFilename = Paths.get(originalFilename).getFileName().toString()
+                    .replaceAll("[^A-Za-z0-9._-]", "_");
+
             // Add timestamp to filename to ensure uniqueness
             String fileName = System.currentTimeMillis() + "_" + originalFilename;
             Path filePath = uploadPath.resolve(fileName);

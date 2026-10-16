@@ -8,7 +8,8 @@ public enum PaymentProcessor {
     STRIPE,
     CHAPA,
     EBIRR,
-    PAYPAL;
+    PAYPAL,
+    COOPBANK_DIRECT; // exists in production payment rows
 
     private PaymentProcessor() {
     }

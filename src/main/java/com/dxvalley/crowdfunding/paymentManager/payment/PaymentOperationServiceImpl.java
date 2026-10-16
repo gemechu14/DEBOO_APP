@@ -1,5 +1,6 @@
 package com.dxvalley.crowdfunding.paymentManager.payment;
 
+import com.dxvalley.crowdfunding.campaign.campaign.Campaign;
 import com.dxvalley.crowdfunding.campaign.campaignBankAccount.CampaignBankAccountService;
 import com.dxvalley.crowdfunding.exception.customException.PaymentCannotProcessedException;
 import com.dxvalley.crowdfunding.paymentManager.account2account.Account2AccountPayment;
@@ -8,6 +9,7 @@ import com.dxvalley.crowdfunding.paymentManager.paymentDTO.Acc2AccPaymentInitiat
 import com.dxvalley.crowdfunding.paymentManager.paymentDTO.Acc2AccPaymentPayRequest;
 import com.dxvalley.crowdfunding.paymentManager.paymentDTO.PaymentRequest;
 import com.dxvalley.crowdfunding.paymentManager.paymentDTO.PaymentUpdateReq;
+import com.dxvalley.crowdfunding.paymentManager.paymentDTO.SimulatedPaymentRequest;
 import com.dxvalley.crowdfunding.paymentManager.paymentGateway.PaymentProcessor;
 import com.dxvalley.crowdfunding.utils.ApiResponse;
 import lombok.RequiredArgsConstructor;
@@ -74,6 +76,41 @@ public class PaymentOperationServiceImpl implements PaymentOperationService {
         paymentRepository.save(payment);
         paymentUtils.updateCampaignFromPayment(payment);
         return ApiResponse.success("Transaction completed successfully");
+    }
+
+    // Temporary: no gateway is called. The donation is saved as SUCCESS straight away
+    // and the campaign's collected amount and backer count are recalculated.
+    // The real E-birr / account-2-account flows above are kept for when the gateways go live.
+    @Override
+    @Transactional
+    public ResponseEntity<ApiResponse> recordSimulatedPayment(SimulatedPaymentRequest request) {
+        PaymentProcessor processor = PaymentProcessor.lookup(request.getPaymentProcessor());
+        Campaign campaign = paymentUtils.getCampaignById(request.getCampaignId());
+        String now = LocalDateTime.now().format(dateTimeFormatter);
+
+        Payment payment = new Payment();
+        payment.setCampaign(campaign);
+        payment.setUser(paymentUtils.getUserById(request.getUserId()));
+        payment.setOrderId(paymentUtils.generateUniqueOrderId(campaign.getFundingType().getName()));
+        payment.setAmount(request.getAmount());
+        payment.setCurrency("ETB");
+        payment.setPayerFullName(request.getFullName());
+        if (processor == PaymentProcessor.ACCOUNT_2_ACCOUNT)
+            payment.setPaymentAccount(request.getContact());
+        else
+            payment.setPaymentContactInfo(request.getContact());
+        payment.setIsAnonymous(Boolean.TRUE.equals(request.getAnonymous()));
+        payment.setPaymentProcessor(processor);
+        payment.setPaymentStatus(PaymentStatus.SUCCESS);
+        payment.setTransactionId("SIM_" + payment.getOrderId());
+        payment.setTransactionOrderedDate(now);
+        payment.setTransactionCompletedDate(now);
+        paymentRepository.save(payment);
+
+        log.info("SIMULATED PAYMENT RECORDED: {} {} ETB for campaign {}",
+                processor, payment.getAmount(), campaign.getId());
+        paymentUtils.updateCampaignFromPayment(payment);
+        return ApiResponse.success("Thank you! Your donation was received.");
     }
 
 }

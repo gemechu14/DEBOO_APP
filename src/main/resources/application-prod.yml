@@ -55,4 +55,6 @@ SECRET_KEY: "AB(G+KbPeShVkYp3s6v9y$B&E)H@McQf"
 file:
   upload:
     directory: /var/deboo-app/upload  # Absolute path where files are actually stored
-    base-url: https://debobackendapp.coopbankoromiasc.com:8181  # Base URL for full file URLs
+    # Empty = relative /uploads/... URLs, served through the frontend's proxy
+    # (port 8181 has a self-signed localhost cert that browsers block)
+    base-url:

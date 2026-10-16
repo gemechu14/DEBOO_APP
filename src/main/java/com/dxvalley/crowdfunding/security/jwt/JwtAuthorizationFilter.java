@@ -33,7 +33,7 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
         String servletPath = request.getServletPath();
-        if (servletPath.equals("/login") || servletPath.equals("/api/token/refresh")) {
+        if (servletPath.equals("/login") || servletPath.equals("/api/login") || servletPath.equals("/api/token/refresh")) {
             filterChain.doFilter(request, response);
         } else {
             String authorizationHeader = request.getHeader(AUTHORIZATION);

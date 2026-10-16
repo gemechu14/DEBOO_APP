@@ -13,6 +13,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -31,7 +33,8 @@ public class FileController {
             String requestPath = request.getRequestURI();
             
             // Extract filename from path (remove /uploads/ prefix)
-            String filename = requestPath.replaceFirst("^/uploads/", "");
+            // Decode %20 etc. so files with spaces in older uploads are still found
+            String filename = URLDecoder.decode(requestPath.replaceFirst("^/uploads/", ""), StandardCharsets.UTF_8);
             
             if (filename.isEmpty()) {
                 log.warn("Empty filename in request: {}", requestPath);
@@ -40,8 +43,14 @@ public class FileController {
             
             // Get upload directory path
             Path uploadPath = Paths.get(uploadDirectory).toAbsolutePath().normalize();
-            Path file = uploadPath.resolve(filename);
-            
+            Path file = uploadPath.resolve(filename).normalize();
+
+            // Block path traversal (e.g. /uploads/..%2F..%2Fsecret)
+            if (!file.startsWith(uploadPath)) {
+                log.warn("Rejected file path outside upload directory: {}", requestPath);
+                return ResponseEntity.notFound().build();
+            }
+
             log.debug("Serving file from: {}", file.toAbsolutePath());
             
             if (!Files.exists(file) || !Files.isRegularFile(file)) {

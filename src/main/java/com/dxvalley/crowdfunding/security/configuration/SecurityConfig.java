@@ -16,6 +16,13 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
+import org.springframework.security.web.util.matcher.OrRequestMatcher;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import java.util.List;
 
 @EnableWebSecurity
 @Configuration
@@ -40,7 +47,10 @@ public class SecurityConfig {
 
         // Configure JWT Authentication Filter
         JwtAuthenticationFilter jwtAuthenticationFilter = new JwtAuthenticationFilter(authenticationManager(authenticationConfiguration));
-        jwtAuthenticationFilter.setFilterProcessesUrl("/login");
+        // Accept /api/login too, so the frontend uses one path locally and behind the nginx proxy
+        jwtAuthenticationFilter.setRequiresAuthenticationRequestMatcher(new OrRequestMatcher(
+                new AntPathRequestMatcher("/login", "POST"),
+                new AntPathRequestMatcher("/api/login", "POST")));
 
         return http
                 .csrf(AbstractHttpConfigurer::disable)
@@ -53,6 +63,7 @@ public class SecurityConfig {
                     // Public endpoints - no authentication required
                     auth.requestMatchers(
                             "/login",
+                            "/api/login",
                             "/api/token/refresh",
                             "/api/users/register",
                             "/api/token/**",
@@ -71,7 +82,8 @@ public class SecurityConfig {
                             "/api/setting/**",  // Allow public access to settings
                             "/api/payment/account-2-account/initiate",  // Allow public access to account-2-account payment initiation
                             "/api/payment/account-2-account/pay",  // Allow public access to account-2-account payment
-                            "/api/payment/payWithEbirr"  // Allow public access to Ebirr payment
+                            "/api/payment/payWithEbirr",  // Allow public access to Ebirr payment
+                            "/api/payment/simulate"  // Temporary: simulated donations (no gateway)
                             
                     ).permitAll();
                     
@@ -81,6 +93,21 @@ public class SecurityConfig {
                 .addFilter(jwtAuthenticationFilter)
                 .addFilterBefore(new JwtAuthorizationFilter(), UsernamePasswordAuthenticationFilter.class)
                 .build();
+    }
+
+    // Used by .cors() so CORS headers are applied in the security filter chain (covers /login too)
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration configuration = new CorsConfiguration();
+        configuration.setAllowedOriginPatterns(List.of("*"));
+        configuration.setAllowedMethods(List.of("*"));
+        configuration.setAllowedHeaders(List.of("*"));
+        configuration.setExposedHeaders(List.of("*"));
+        configuration.setAllowCredentials(true);
+
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", configuration);
+        return source;
     }
 
     @Bean

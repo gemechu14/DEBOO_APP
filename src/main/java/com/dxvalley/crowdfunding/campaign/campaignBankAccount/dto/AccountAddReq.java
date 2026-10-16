@@ -11,7 +11,7 @@ public class AccountAddReq {
     @Pattern(regexp = "^[0-9]{13}$", message = "Account number must be 13 digits")
     private String accountNumber;
 
-    @NotBlank
+    // Optional while account verification is disabled; defaults to the campaign owner's name
     private String accountOwner;
 
     @NotNull

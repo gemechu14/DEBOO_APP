@@ -1,6 +1,35 @@
 # Set the configuration for connecting to the PostgreSQL database
+# spring:
+#   datasource:
+#     url: jdbc:postgresql://10.1.177.120:5432/deboo_app
+#     username: postgres
+#     password: pass1
+
+# Local PostgreSQL database
 spring:
   datasource:
-    url: jdbc:postgresql://10.1.177.120:5432/deboo_app
+    url: jdbc:postgresql://localhost:5432/deboo_app
     username: postgres
     password: pass1
+  # Local network blocks SMTP port 587; use Gmail's SSL port 465 instead
+  mail:
+    port: 465
+    properties:
+      mail:
+        smtp:
+          ssl:
+            enable: true
+          starttls:
+            enable: false
+
+# Seed initial data on first run (only seeds if the database is empty)
+database:
+  seed: true
+server:
+  ssl:
+    enabled: false
+
+# SSL is off locally, so uploaded file URLs must use http
+file:
+  upload:
+    base-url: http://localhost:8181
